@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>YouTube Subtitle Controller</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="title">YouTube Subtitle Controller</div>
+    <div class="toolbar">
+      <button id="theme-cycle" title="テーマ切替" class="icon-btn">🌓</button>
+      <label class="switch">
+        <input type="checkbox" id="ext-enabled" />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <h3>基本オプション</h3>
+      <div class="field">
+        <label>適用タイミング</label>
+        <select id="apply-timing">
+          <option value="auto">自動（既定）</option>
+          <option value="onSubtitleButton">字幕ボタンを押したタイミング</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>適用動画</label>
+        <select id="apply-scope">
+          <option value="all">全て（既定）</option>
+          <option value="vod">通常動画</option>
+          <option value="live">ライブ</option>
+        </select>
+      </div>
+      <div class="field, yokonarabi">
+        <label>母国語字幕強制</label>
+        <label class="switch">
+          <input type="checkbox" id="force-mother-subs" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="field, yokonarabi">
+        <label>母国語音声強制</label>
+        <label class="switch">
+          <input type="checkbox" id="force-mother-audio" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="section">
+      <h3>言語設定</h3>
+      <div class="field">
+        <label for="mother-language">第一言語（母国語）</label>
+        <select id="mother-language"></select>
+      </div>
+      <div class="field">
+        <label for="second-language">第二言語</label>
+        <select id="second-language"></select>
+      </div>
+      <div class="field">
+        <label for="subtitle-language">字幕翻訳先</label>
+        <select id="subtitle-language"></select>
+      </div>
+      <div class="field">
+        <label for="audio-language">音声翻訳先</label>
+        <select id="audio-language"></select>
+      </div>
+      <div class="hint">第二言語は既定でenglish。母国語がenglishの場合はfrench。同じ値は不可。</div>
+    </section>
+
+    <section class="section">
+      <h3>特定チャンネル設定</h3>
+      <button id="open-channel-modal" class="btn">チャンネルルールを編集</button>
+    </section>
+
+    <section class="section">
+      <h3>優先順位付きオプション</h3>
+      <div id="options-list" class="list" aria-live="polite"></div>
+      <div class="hint">上から優先。ドラッグで並び替え、順位入力で挿入。無効化で最下部に移動します。</div>
+    </section>
+
+    <section class="section">
+      <h3>詳細オプション</h3>
+      <div class="field">
+        <label>詳細オプションを有効化</label>
+        <label class="switch">
+          <input type="checkbox" id="details-enabled" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div id="details-block" class="details-block">
+        <div class="subsection">
+          <div class="labelline">音声が第二言語なら</div>
+          <div class="field">
+            <label>音声</label>
+            <select id="details-audio-second">
+              <option value="same">そのまま</option>
+              <option value="first">第一言語</option>
+              <option value="second">第二言語</option>
+              <option value="off">OFF</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>字幕</label>
+            <select id="details-sub-second">
+              <option value="same">そのまま</option>
+              <option value="first">第一言語</option>
+              <option value="second">第二言語</option>
+              <option value="off">OFF</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="labelline">音声が第一言語なら</div>
+          <div class="field">
+            <label>音声</label>
+            <select id="details-audio-first">
+              <option value="same">そのまま</option>
+              <option value="first">第一言語</option>
+              <option value="second">第二言語</option>
+              <option value="off">OFF</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>字幕</label>
+            <select id="details-sub-first">
+              <option value="same">そのまま</option>
+              <option value="first">第一言語</option>
+              <option value="second">第二言語</option>
+              <option value="off">OFF</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hint">優先順位：特定チャンネル設定 ＞ 詳細オプション ＞ 基本オプション ＞ 優先順位付きオプション</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <button id="reset-defaults" class="btn danger">デフォルトに戻す</button>
+    </section>
+  </main>
+
+  <div id="channel-modal" class="modal" aria-hidden="true">
+    <div class="modal-content">
+      <h4>チャンネルルール</h4>
+      <div class="field">
+        <label>チャンネルURL</label>
+        <input type="text" id="channel-url-input" placeholder="https://www.youtube.com/channel/..." />
+      </div>
+      <div class="field">
+        <label>動作</label>
+        <select id="channel-action-input">
+          <option value="subtitleOn">字幕ON</option>
+          <option value="subtitleOff">字幕OFF</option>
+          <option value="translateOn">翻訳ON（字幕+音声）</option>
+          <option value="translateOff">翻訳OFF（音声オリジナル）</option>
+          <option value="audioRegisteredMother">登録母国語音声を選択</option>
+          <option value="audioAutoMother">自動翻訳音声を選択</option>
+        </select>
+      </div>
+      <button id="add-channel-rule" class="btn">追加</button>
+      <div id="channel-rule-list" class="list compact"></div>
+      <div class="modal-actions">
+        <button id="close-channel-modal" class="btn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
